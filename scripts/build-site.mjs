@@ -81,7 +81,7 @@ function renderNav(current, prefix) {
     for (const chapter of items) {
       const currentAttr = chapter.slug === current ? ' aria-current="page"' : "";
       chunks.push(
-        `<li data-item="${escapeHtml(searchText(chapter))}"><a href="${prefix}notes/${chapter.slug}.html"${currentAttr}><small>${String(chapter.order).padStart(2, "0")}</small><span>${escapeHtml(chapter.title)}</span></a></li>`,
+        `<li data-item="${chapter.searchAttribute}"><a href="${prefix}notes/${chapter.slug}.html"${currentAttr}><small>${String(chapter.order).padStart(2, "0")}</small><span>${escapeHtml(chapter.title)}</span></a></li>`,
       );
     }
     chunks.push("</ol>");
@@ -128,7 +128,8 @@ for (const file of files) {
   if (!data.slug || !data.title || !data.order) {
     throw new Error(`incomplete front matter in ${file}`);
   }
-  chapters.push({ ...data, body, file });
+  const chapter = { ...data, body, file };
+  chapters.push({ ...chapter, searchAttribute: escapeHtml(searchText(chapter)) });
 }
 chapters.sort((a, b) => a.order - b.order);
 
@@ -144,7 +145,7 @@ const cards = groups
     if (!items.length) return "";
     const body = items
       .map(
-        (chapter) => `<a class="card" href="notes/${chapter.slug}.html" data-item="${escapeHtml(searchText(chapter))}">
+        (chapter) => `<a class="card" href="notes/${chapter.slug}.html" data-item="${chapter.searchAttribute}">
       <div class="meta"><span class="pill">${String(chapter.order).padStart(2, "0")}</span><span class="pill">${escapeHtml(chapter.level || "")}</span><span class="pill">${chapter.minutes || "?"}분</span></div>
       <h2>${escapeHtml(chapter.title)}</h2>
       <p>${escapeHtml(chapter.summary || "")}</p>
